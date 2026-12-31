@@ -1,20 +1,29 @@
 {
   "name": "full-text-search",
-  "version": "0.0.16",
+  "version": "0.0.17",
   "description": "A pure in JS written full text search with an easy to use API.",
   "scripts": {
-    "test": "mocha test"
+    "test": "mocha test",
+    "test:types": "tsc --noEmit --strict --module commonjs --target es2020 test/types.ts",
+    "lint": "biome lint index.js test"
   },
-  "files": ["index.js", "test/"],
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "test/"
+  ],
   "dependencies": {
-    "debug": "*",
-    "jsonfile" : "2.0.0",
+    "debug": "^4.4.3",
+    "jsonfile": "^6.2.1",
     "merge": "^2.1.1"
   },
-  "devDependecies":{
-    "mocha": "*"
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "mocha": "^12.0.3",
+    "typescript": "^5.9.3"
   },
   "main": "index.js",
+  "types": "index.d.ts",
   "directories": {
     "test": "test"
   },
@@ -34,5 +43,11 @@
   "bugs": {
     "url": "https://github.com/Zacaria/node-full-text-search/issues"
   },
-  "homepage": "https://github.com/Zacaria/node-full-text-search"
+  "homepage": "https://github.com/Zacaria/node-full-text-search",
+  "overrides": {
+    "mocha": {
+      "glob": "^15.0.20",
+      "minimatch": "^11.0.31"
+    }
+  }
 }

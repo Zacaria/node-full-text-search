@@ -45,7 +45,9 @@ FullTextSearchLight.loadSync = function (path) {
 
     var instance = new FullTextSearchLight(dataObject.config);
 
-    instance.indexes = dataObject.indexes;
+    instance.indexes = dataObject.indexes.map(function (index) {
+        return Object.assign(Object.create(null), index);
+    });
     instance.data = dataObject.data;
     instance.data_ptr = dataObject.data_ptr;
     instance.free_slots = dataObject.free_slots;
@@ -308,7 +310,8 @@ FullTextSearchLight.prototype.search = function (text) {
             log('\'' + this.data[true_match_ids[i]] + '\' contains \'' + text + '\'?');
 
             // Check if text is fully contained in the word
-            if (this.data[true_match_ids[i]].toLowerCase().indexOf(text) > -1) {
+            var value = this.data[true_match_ids[i]];
+            if ((this.config.ignore_case ? value.toLowerCase() : value).indexOf(text) > -1) {
                 log('Yes');
                 result.push(this.data[true_match_ids[i]]);
             }
@@ -319,7 +322,7 @@ FullTextSearchLight.prototype.search = function (text) {
             log('Data[' + true_match_ids[i] + '] is boolean | number');
 
             // Check if text is fully contained in the number or boolean
-            if (this.data[true_match_ids[i]].toString().indexOf(text)) {
+            if (this.data[true_match_ids[i]].toString().indexOf(text) > -1) {
                 result.push(this.data[true_match_ids[i]]);
             }
             continue;
@@ -390,6 +393,10 @@ FullTextSearchLight.prototype.remove = function (data_index) {
             value = value.toString();
         }
 
+        if (this.config.ignore_case === true) {
+            value = value.toLowerCase();
+        }
+
         // Create all parts for all indexes and remove all data_indexes
         // If the data_index is found
         for (var i = 0; i < this.indexes.length; i++) {
@@ -414,6 +421,8 @@ FullTextSearchLight.prototype.removePrimitve = function (text, data_index) {
         log('Text length is ' + text.length + ' so search in index ' + index_nr);
         log('Index ' + index_nr + ' is ' + JSON.stringify(this.indexes[index_nr]));
         var ids = this.indexes[index_nr][text];
+
+        if (!ids) return;
 
         // Remove data_id out of index
         log('Remove id \'' + data_index + '\' from ' + text + ':\'' + JSON.stringify(ids) + '\'');

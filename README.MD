@@ -1,173 +1,68 @@
-This is a fork of <https://github.com/frankred/node-full-text-search-light> with a fixed bug
+# Full Text Search
 
-This is done to update the npm version with the fix
+[![npm version](https://img.shields.io/npm/v/full-text-search.svg)](https://www.npmjs.com/package/full-text-search)
 
-![Full Text Search Light - Logo](https://dl.dropboxusercontent.com/u/3669658/github/full-text-search-light/13891138402.png)
-
-Full Text Search Light is a pure JS full text search engine with an **ultrafast** search and the following commands:
-
-  - Add
-  - Search
-  - Remove
-  - Save to file
-  - Load from file
-
-You can add every kind of data, also complex objects.
+An in-memory JavaScript substring index for strings, numbers, booleans, arrays and nested objects. This is a fork of [full-text-search-light](https://github.com/frankred/node-full-text-search-light).
 
 ## Install
-### From NPM
+
 ```sh
 npm install full-text-search
 ```
 
-### From GitHub
-```sh
-npm install git+https://github.com/Zacaria/node-full-text-search.git
-```
+Or install from GitHub: `npm install git+https://github.com/Zacaria/node-full-text-search.git`.
 
-## Documentation
-
-### Init
-```js
-var fullTextSearch = require('full-text-search');
-var search = new fullTextSearch();
-```
-
-You can also change some configuration values according to the full text search.
+## Usage
 
 ```js
-var fullTextSearch = require('full-text-search');
-var search = new fullTextSearch({
-  ignore_case: false,   // default = true, Ignore case during all search queries
-  index_amount: 8,      // default = 12, The more indexes you have, the faster can be your search but the slower the 'add' method  gets
-  minimum_chars: 3      // default = 1, The less minimum chars you want to use for your search, the slower the 'add' method gets
-});
-```
-
-### Add
-```js
-// Add values
-search.add('Peter');
+const FullTextSearch = require('full-text-search');
+const search = new FullTextSearch();
+const id = search.add('Peter');
 search.add('Paul');
-search.add('Maria');
+console.log(search.search('p')); // ['Peter', 'Paul']
+search.remove(id);
+console.log(search.search('p')); // ['Paul']
+search.drop(); // clear all entries, keeping the configuration
 ```
 
-You can also add objects or arrays to the search. Every child value will be added to the search, no matter if it's an array or object.
+Options: `ignore_case` (default `true`), `index_amount` (default `12`), and `minimum_chars` (default `1`). Larger indexes and smaller minimum lengths increase indexing work. Search terms shorter than `minimum_chars` are not indexed.
+
+More indexes can speed up searches at the cost of slower additions. Set options in the constructor, for example `new FullTextSearch({ ignore_case: false, index_amount: 8, minimum_chars: 3 })`. The `ignore_case()` and `index_amount()` methods also act as getters or setters; configure them before adding data, since changing them does not rebuild existing indexes.
+
+Objects and arrays are traversed recursively. A filter can exclude a field and its descendants by returning `false`; it receives the field name and the containing object.
 
 ```js
-// Add objects
-var obj = {
-    name: 'Alexandra',
-    age: 27,
-    student: true,
-    hobbies: ['Tennis', 'Football', 'Party'];
-    car: {
-        make: 'Volvo',
-        year: 2012,
-        topspeed: 280
-    }
-};
-
-search.add(obj);
+const FullTextSearch = require('full-text-search');
+const search = new FullTextSearch({ index_amount: 8, minimum_chars: 2 });
+const person = { name: 'Alexandra', student: true, hobbies: ['Tennis', 'Football'] };
+search.add(person, (key) => key !== 'student');
+console.log(search.search('tennis')); // [person]
 ```
 
-### Add with filter
-If you want to ignore fields you can over give a filter function. If you want to ignore a field or value just return ```false```. If you return ```true``` or everything else the field is added to the index.
+`add` returns an ID for `remove`; results contain the original values, including numbers and booleans. `search` accepts a string, number or boolean and returns an array. `cut(text, level)` returns distinct substrings of the given length.
+
+## Save and load
 
 ```js
-// Add filter, this function will be called on every single field
-// If you don't want to add a field to the search just return false
-var filter = function (key, val) {
-    // Return false if you want to ignore field
-    if (key == 'student' || key == 'topspeed') {
-        return false;   // Ignore field
-    }
-
-    return true;    // Accept field
-};
-
-search.add(obj, filter);
-```
-
-### Search
-```js
-var results = search.search('p');
-// results = ['Peter', 'Paul']
-```
-
-### Remove
-You can remove objects or values out of the search by saving the ```id``` which is returned from the ```add``` method.
-
-```js
-// Add returns an id
-var f = search.add("Frank");
-
-// With that id you can remove the value from the search
-search.remove(f);
-
-// Returns an array with all result objects
-var result = search.search('pau');
-// result: ['Paul']
-```
-
-### Save and Load
-```js
-var fullTextSearch = require('full-text-search');
-var search = new fullTextSearch();
-
-// Add
+const FullTextSearch = require('full-text-search');
+const search = new FullTextSearch();
 search.add('Hello World');
-
-// Save current db
 search.saveSync('search.json');
-
-// Load db
-var search_loaded = db.loadSync('search.json');
-search_loaded.search('World');
-
+const loaded = FullTextSearch.loadSync('search.json');
+console.log(loaded.search('World')); // ['Hello World']
 ```
 
-## Functions
+Persistence uses JSON; use JSON-compatible values if saving. TypeScript declarations are included.
 
-This are all functions that can be used.
-
-### add
-- ```search.add('Just a string value')``` - Add a string to the search, returns a unique id
-- ```search.add(obj)``` - Add a object to the search, returns a unique id
-
-If you add numbers or booleans to the search they will be converted to strings.
-- ```search.add(false)``` - Add booelan to the search (ok this does not really make sense, but it works.), returns a unique id
-- ```search.add(42)``` - Add number to the search, returns a unique id
-
-### search
-- ```search.search('value')``` - Search for the string 'value'. Returns the results of the data as an array
-
-### remove
-- ```search.remove(1337)``` - Remove the data with the id 1337 from the search. This id was returned by adding a value or obj.
-
-### drop
-- ```search.drop()``` - Drops the search database and resets all data. The configuration is kept.
-
-### saveSync
-- ```search.saveSync('path/to/file.json')``` - Save current search db to a json file.
-
-### loadSync
-- ```db.loadSync('path/to/file.json')``` - Load a search from a file;
-
-## Run tests
-
-You need mocha installed globally:
+## Development
 
 ```sh
-npm install -g mocha
+npm ci
+npm test
+npm run test:types
+npm run lint
 ```
 
-Now you can run tests if you navigate to project root:
+## License
 
-```sh
-mocha test
-```
-
-##License
-MIT
-**Free Software, Hell Yeah!**
+MIT; see [LICENSE](LICENSE).

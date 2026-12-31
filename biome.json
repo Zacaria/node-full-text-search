@@ -1,0 +1,9 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+	"linter": {
+		"rules": {
+			"preset": "none",
+			"suspicious": { "noDebugger": "error" }
+		}
+	}
+}
