@@ -350,22 +350,22 @@ describe('full-text-search-light test', function () {
         });
     });
 
-    describe('search: empty search', function () {
-        var text_search = new text_search_light({
-            ignore_case: true,
-            index_amount: 5
+    describe('search: empty and short queries', function () {
+        it('returns no matches for an empty query on a populated index', function () {
+            var text_search = new text_search_light();
+            text_search.add('Peter');
+
+            assert.deepStrictEqual(text_search.search(''), []);
         });
 
-        text_search.add("Joachim Herrfrau");
-        text_search.add("Frank Grün");
-        text_search.add("Andreas Knerenz");
-        text_search.add("Clemens Mitt");
-        text_search.add("David Knorat");
+        it('returns no matches below minimum_chars and matches at the limit', function () {
+            var text_search = new text_search_light({ minimum_chars: 3 });
+            text_search.add('Peter');
 
-        assert.deepEqual([], text_search.search(''));
-
+            assert.deepStrictEqual(text_search.search('et'), []);
+            assert.deepStrictEqual(text_search.search('ete'), ['Peter']);
+        });
     });
-
 
     describe('remove: remove string from index', function () {
         var text_search = new text_search_light({
