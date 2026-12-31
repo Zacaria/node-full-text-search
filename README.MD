@@ -25,7 +25,7 @@ console.log(search.search('p')); // ['Paul']
 search.drop(); // clear all entries, keeping the configuration
 ```
 
-Options: `ignore_case` (default `true`), `index_amount` (default `12`), and `minimum_chars` (default `1`). Larger indexes and smaller minimum lengths increase indexing work. Search terms shorter than `minimum_chars` are not indexed.
+Options: `ignore_case` (default `true`), `index_amount` (default `12`), and `minimum_chars` (default `1`). Larger indexes and smaller minimum lengths increase indexing work. Substrings shorter than `minimum_chars` are not indexed. An empty query or a query shorter than `minimum_chars` returns `[]`. For example, with `minimum_chars: 3` and `'Peter'` indexed, `search('et')` returns `[]` and `search('ete')` returns `['Peter']`.
 
 More indexes can speed up searches at the cost of slower additions. Set options in the constructor, for example `new FullTextSearch({ ignore_case: false, index_amount: 8, minimum_chars: 3 })`. The `ignore_case()` and `index_amount()` methods also act as getters or setters; configure them before adding data, since changing them does not rebuild existing indexes.
 
