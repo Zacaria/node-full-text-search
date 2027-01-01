@@ -8,6 +8,29 @@ describe('regressions', function () {
         assert.strictEqual(search.index_amount(4), undefined);
     });
 
+    it('preserves nested array matches when a saved index is reloaded', function () {
+        var fs = require('fs');
+        var path = require('path');
+        var dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'fts-nested-'));
+        try {
+            var file = path.join(dir, 'index.json');
+            var search = new Search();
+            var book = { chapters: [['orchard'], ['river', ['lantern']]] };
+            search.add(book);
+            search.add({ chapters: [['garden']] });
+            search.saveSync(file);
+            var loaded = Search.loadSync(file);
+
+            for (var term of ['orchard', 'river', 'lantern', 'missing']) {
+                var expected = term === 'missing' ? [] : [book];
+                assert.deepStrictEqual(search.search(term), expected);
+                assert.deepStrictEqual(loaded.search(term), expected);
+            }
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
     it('loads legacy JSON and preserves removed slots when saving', function () {
         var fs = require('fs');
         var path = require('path').join(process.env.TMPDIR || '.', 'fts-legacy-' + process.pid + '.json');
