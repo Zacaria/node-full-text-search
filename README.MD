@@ -52,7 +52,22 @@ const loaded = FullTextSearch.loadSync('search.json');
 console.log(loaded.search('World')); // ['Hello World']
 ```
 
-Persistence uses JSON; use JSON-compatible values if saving. TypeScript declarations are included.
+Persistence uses JSON. Use JSON-compatible values if saving.
+
+## TypeScript
+
+The package includes type declarations. Pass the type of one indexed value to `FullTextSearch`. With `FullTextSearch<Book>`, `add` accepts a `Book` and `search` returns a `Book[]`.
+
+```ts
+import FullTextSearch = require('full-text-search');
+
+type Book = { title: string };
+const books = new FullTextSearch<Book>();
+books.add({ title: 'The Wind in the Willows' });
+
+const matches: Book[] = books.search('willow');
+console.log(matches.map(book => book.title)); // ['The Wind in the Willows']
+```
 
 ## Development
 
